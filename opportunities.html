@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opportunities | Talent Sphere</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#0b0f2a;
+color:white;
+}
+
+/* NAVBAR */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:#070a1c;
+}
+
+header h2{
+color:#ff7a18;
+}
+
+header nav a{
+color:#ccc;
+margin-left:20px;
+text-decoration:none;
+}
+
+header nav a:hover{
+color:#ff4d6d;
+}
+
+/* HEADER TEXT */
+.page-title{
+text-align:center;
+padding:40px;
+}
+
+.page-title h1 span{
+color:#ff4d6d;
+}
+
+/* CONTROLS */
+.controls{
+display:flex;
+justify-content:center;
+gap:15px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+input, select{
+padding:12px;
+width:250px;
+border-radius:25px;
+border:none;
+background:#1a1f4a;
+color:white;
+}
+
+/* GRID */
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+padding:20px 60px;
+}
+
+/* CARD */
+.card{
+background:#12163a;
+padding:20px;
+border-radius:20px;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 20px rgba(255,77,109,0.3);
+}
+
+.card h3{
+color:#ff7a18;
+margin-bottom:10px;
+}
+
+.card p{
+color:#ccc;
+margin:5px 0;
+}
+
+/* BUTTON */
+.btn{
+margin-top:12px;
+padding:10px;
+border:none;
+border-radius:25px;
+background:linear-gradient(45deg,#ff4d6d,#ff7a18);
+color:white;
+cursor:pointer;
+width:100%;
+}
+
+.btn:hover{
+opacity:0.9;
+}
+
+.applied{
+background:green !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header>
+<h2>TalentSphere</h2>
+<nav>
+<a href="prototype.html">Home</a>
+<a href="opportunities.html">Opportunities</a>
+<a href="challenges.html">Challenges</a>
+</nav>
+</header>
+
+<!-- TITLE -->
+<div class="page-title">
+<h1>Explore <span>Opportunities</span></h1>
+<p>Find jobs, internships & projects</p>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+<input type="text" id="search" placeholder="Search opportunities...">
+<select id="category">
+<option value="All">All Categories</option>
+<option value="Internship">Internship</option>
+<option value="Job">Job</option>
+<option value="Project">Project</option>
+</select>
+</div>
+
+<!-- CARDS -->
+<div class="container" id="opportunityList"></div>
+
+<script>
+
+const opportunities = [
+{
+title: "Frontend Developer Intern",
+company: "TechCorp",
+type: "Internship",
+location: "Remote"
+},
+{
+title: "Backend Developer",
+company: "CodeWorks",
+type: "Job",
+location: "Mumbai"
+},
+{
+title: "AI ML Project Collaboration",
+company: "InnovateX",
+type: "Project",
+location: "Remote"
+},
+{
+title: "UI/UX Designer",
+company: "DesignHub",
+type: "Job",
+location: "Pune"
+},
+{
+title: "Web Development Internship",
+company: "StartupX",
+type: "Internship",
+location: "Remote"
+}
+];
+
+const list = document.getElementById("opportunityList");
+
+/* RENDER */
+function displayData(data){
+list.innerHTML = "";
+
+data.forEach((item)=>{
+const card = document.createElement("div");
+card.className = "card";
+
+card.innerHTML = `
+<h3>${item.title}</h3>
+<p><strong>Company:</strong> ${item.company}</p>
+<p><strong>Type:</strong> ${item.type}</p>
+<p><strong>Location:</strong> ${item.location}</p>
+<button class="btn apply-btn">Apply Now</button>
+`;
+
+/* APPLY BUTTON FIX */
+const btn = card.querySelector(".apply-btn");
+
+btn.addEventListener("click", ()=>{
+btn.innerText = "Applied";
+btn.classList.add("applied");
+btn.disabled = true;
+});
+
+list.appendChild(card);
+});
+}
+
+/* FILTER */
+function filterData(){
+const search = document.getElementById("search").value.toLowerCase();
+const category = document.getElementById("category").value;
+
+const filtered = opportunities.filter(item=>{
+return (
+(item.title.toLowerCase().includes(search) ||
+item.company.toLowerCase().includes(search)) &&
+(category === "All" || item.type === category)
+);
+});
+
+displayData(filtered);
+}
+
+document.getElementById("search").addEventListener("input", filterData);
+document.getElementById("category").addEventListener("change", filterData);
+
+/* INIT */
+displayData(opportunities);
+
+</script>
+
+</body>
+</html>

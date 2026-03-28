@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenges | TalentSphere</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #0b0f2a;
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    padding: 20px 60px;
+    background: #070a1c;
+    font-size: 22px;
+    font-weight: bold;
+    color: #ff7a18;
+}
+
+/* HEADER */
+.header {
+    text-align: center;
+    padding: 40px;
+}
+
+/* SEARCH */
+.search-box input {
+    padding: 12px;
+    width: 300px;
+    border-radius: 25px;
+    border: none;
+    background: #1a1f4a;
+    color: white;
+}
+
+/* FILTERS */
+.filters {
+    text-align: center;
+    margin: 20px;
+}
+
+.filters button {
+    margin: 5px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #333;
+    background: transparent;
+    color: #ccc;
+    cursor: pointer;
+}
+
+.filters button.active {
+    background: #ff4d6d;
+    color: white;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 20px 60px;
+}
+
+/* CARD */
+.card {
+    background: #12163a;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+.like {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.like.active {
+    color: red;
+}
+
+/* TIMER */
+.timer {
+    font-size: 13px;
+    color: #ff7a18;
+    margin-top: 5px;
+}
+
+/* BUTTON */
+.btn {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(45deg, #ff4d6d, #ff7a18);
+    color: white;
+    cursor: pointer;
+}
+
+/* LEADERBOARD + SUBMISSIONS */
+.section {
+    padding: 40px 60px;
+}
+
+.item {
+    background: #12163a;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #12163a;
+    padding: 20px;
+    border-radius: 15px;
+    width: 350px;
+}
+
+.modal input, .modal textarea {
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #1a1f4a;
+    color: white;
+}
+
+.close {
+    float: right;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">TalentSphere</div>
+
+<div class="header">
+    <h1>Creative Challenges</h1>
+    <div class="search-box">
+        <input type="text" id="search" placeholder="Search challenges...">
+    </div>
+</div>
+
+<div class="filters">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="design">Design</button>
+    <button data-filter="coding">Coding</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- LEADERBOARD -->
+<div class="section">
+    <h2>🏆 Leaderboard</h2>
+    <div class="item">🥇 Aisha - Logo Design Winner</div>
+    <div class="item">🥈 Rahul - Coding Challenge</div>
+    <div class="item">🥉 Sneha - Poster Design</div>
+</div>
+
+<!-- SUBMISSIONS -->
+<div class="section">
+    <h2>📤 Submissions</h2>
+    <div id="submissions"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">✖</span>
+        <h3 id="title"></h3>
+
+        <p><strong>Rules:</strong></p>
+        <ul>
+            <li>Original work only</li>
+            <li>No plagiarism</li>
+            <li>Submit before deadline</li>
+        </ul>
+
+        <input type="text" id="name" placeholder="Your Name">
+        <input type="email" id="email" placeholder="Email">
+        <textarea id="project" placeholder="Project Link"></textarea>
+        <button class="btn" onclick="submitForm()">Submit</button>
+    </div>
+</div>
+
+<script>
+const challenges = [
+{
+title:"Logo Design",
+category:"design",
+image:"https://images.unsplash.com/photo-1581090700227-1e8e8b5c4c3d",
+deadline:"2026-04-10"
+},
+{
+title:"Poster Design",
+category:"design",
+image:"https://images.unsplash.com/photo-1529333166437-7750a6dd5a70",
+deadline:"2026-04-08"
+},
+{
+title:"Build Website",
+category:"coding",
+image:"https://images.unsplash.com/photo-1518770660439-4636190af475",
+deadline:"2026-04-05"
+},
+{
+title:"JS Project",
+category:"coding",
+image:"https://images.unsplash.com/photo-1555066931-4365d14bab8c",
+deadline:"2026-04-12"
+}
+];
+
+const grid=document.getElementById("grid");
+const search=document.getElementById("search");
+const buttons=document.querySelectorAll(".filters button");
+
+let currentChallenge = "";
+
+/* RENDER */
+function render(data){
+grid.innerHTML="";
+data.forEach(ch=>{
+const card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<div class="like">♡</div>
+<img src="${ch.image}">
+<div class="card-content">
+<h3>${ch.title}</h3>
+<p>${ch.category}</p>
+<div class="timer" data-date="${ch.deadline}"></div>
+<button class="btn" onclick="openModal('${ch.title}')">Participate</button>
+</div>
+`;
+
+grid.appendChild(card);
+});
+
+timers();
+likes();
+}
+
+/* TIMER */
+function timers(){
+document.querySelectorAll(".timer").forEach(t=>{
+const d=new Date(t.dataset.date);
+
+function update(){
+const diff=d-new Date();
+if(diff<=0){t.innerText="Expired";return;}
+const days=Math.floor(diff/(1000*60*60*24));
+t.innerText=days+" days left";
+}
+update();
+setInterval(update,3600000);
+});
+}
+
+/* LIKE */
+function likes(){
+document.querySelectorAll(".like").forEach(btn=>{
+btn.onclick=()=>{
+btn.classList.toggle("active");
+btn.textContent=btn.classList.contains("active")?"♥":"♡";
+};
+});
+}
+
+/* MODAL */
+function openModal(title){
+document.getElementById("modal").style.display="flex";
+document.getElementById("title").innerText=title;
+currentChallenge = title;
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* SUBMIT */
+function submitForm(){
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+const project=document.getElementById("project").value;
+
+if(!name || !email || !project){
+alert("Please fill all fields!");
+return;
+}
+
+const container=document.getElementById("submissions");
+
+const entry=document.createElement("div");
+entry.className="item";
+entry.innerHTML=`
+<strong>${name}</strong> submitted for <b>${currentChallenge}</b><br>
+📧 ${email}<br>
+🔗 <a href="${project}" target="_blank" style="color:#ff7a18;">View Project</a>
+`;
+
+container.prepend(entry);
+
+/* CLEAR */
+document.getElementById("name").value="";
+document.getElementById("email").value="";
+document.getElementById("project").value="";
+
+closeModal();
+}
+
+/* SEARCH */
+search.oninput=()=>{
+const val=search.value.toLowerCase();
+render(challenges.filter(c=>c.title.toLowerCase().includes(val)));
+};
+
+/* FILTER */
+buttons.forEach(btn=>{
+btn.onclick=()=>{
+buttons.forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+
+const f=btn.dataset.filter;
+render(f==="all"?challenges:challenges.filter(c=>c.category===f));
+};
+});
+
+render(challenges);
+</script>
+
+</body>
+</html>
